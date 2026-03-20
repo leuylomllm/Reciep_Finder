@@ -1,108 +1,98 @@
 <script setup lang="ts">
-import { ClockIcon, UsersIcon } from '@heroicons/vue/24/outline';
-import type { Recipe } from '../types/recipe';
+    import { ClockIcon, UsersIcon } from '@heroicons/vue/24/outline';
+    import type { Recipe } from '../types/recipe';
 
-defineProps<{
-  recipe: Recipe;
-  viewMode?: 'grid' | 'list';
-}>();
+    defineProps<{
+        recipe: Recipe;
+        viewMode?: 'grid' | 'list';
+        isFavorite?: boolean; 
+    }>();
 
-defineEmits<{
-  'view-recipe': [recipe: Recipe];
-}>();
+    defineEmits<{
+        'view-recipe': [recipe: Recipe];
+        'toggle-favorite': [id: number]; 
+    }>();
 
-const difficultyColors = {
-  Easy: 'bg-green-100 text-green-800',
-  Medium: 'bg-yellow-100 text-yellow-800',
-  Hard: 'bg-red-100 text-red-800',
-};
+
+
+    const difficultyConfig: Record<string, { bg: string; color: string; dot: string }> = {
+        Easy:   { bg: '#ECFDF5', color: '#065F46', dot: '#10B981' },
+        Medium: { bg: '#FFFBEB', color: '#92400E', dot: '#F59E0B' },
+        Hard:   { bg: '#FEF2F2', color: '#991B1B', dot: '#EF4444' },
+    };
 </script>
 
 <template>
-  <div
-    :class="[
-      'bg-white rounded-xl shadow-md hover:shadow-xl transition-all duration-300 overflow-hidden',
-      viewMode === 'list'
-        ? 'flex flex-row items-stretch hover:-translate-y-0'
-        : 'transform hover:-translate-y-1 flex flex-col'
-    ]"
-  >
-    <!-- IMAGE -->
-    <div
-      :class="[
-        'relative overflow-hidden',
-        viewMode === 'list' ? 'w-1/3 min-h-[180px]' : 'w-full h-48'
-      ]"
-    >
-      <img 
-        :src="recipe.image" 
-        :alt="recipe.title"
-        :class="[
-          'object-cover transition-transform duration-300 hover:scale-105',
-          viewMode === 'list' ? 'h-full w-full' : 'h-48 w-full'
-        ]"
-      />
-      <!-- Category -->
-      <div class="absolute top-3 right-3">
-        <span class="bg-white/90 backdrop-blur-sm px-2 py-1 rounded-full text-xs font-medium text-gray-700">
-          {{ recipe.category }}
-        </span>
-      </div>
-      <!-- Difficulty -->
-      <div class="absolute top-3 left-3">
-        <span 
-          class="px-2 py-1 rounded-full text-xs font-medium"
-          :class="difficultyColors[recipe.difficulty]"
-        >
-          {{ recipe.difficulty }}
-        </span>
-      </div>
+    <div v-if="viewMode === 'list'" class="group flex flex-col sm:flex-row rounded-2xl overflow-hidden border border-[#E7E0D8] bg-white transition">
+        <div class="w-full sm:w-[220px] h-48 sm:h-auto">
+            <img :src="recipe.image" class="w-full h-full object-cover" />
+        </div>
+        <div class="flex flex-col justify-between p-4 sm:p-6 flex-1">
+            <div>
+                <!-- Badges -->
+                <div class="flex flex-wrap gap-2 mb-2">
+                <span class="text-xs px-2 py-1 rounded-full bg-[#F7F3EE] text-[#78716C]">
+                    {{ recipe.category }}
+                </span>
+
+                <span class="text-xs px-2 py-1 rounded-full"
+                    :style="`background:${difficultyConfig[recipe.difficulty]?.bg}; color:${difficultyConfig[recipe.difficulty]?.color}`">
+                    {{ recipe.difficulty }}
+                </span>
+                </div>
+
+                <h3 class="font-bold text-base sm:text-lg mb-1">
+                {{ recipe.title }}
+                </h3>
+
+                <p class="text-sm text-gray-500 mb-3 line-clamp-2">
+                {{ recipe.description }}
+                </p>
+            </div>
+            <!-- Footer -->
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+
+                <div class="flex gap-4 text-sm text-gray-500">
+                <span class="flex items-center gap-1">
+                    <ClockIcon class="w-4 h-4" />
+                    {{ recipe.cookTime + recipe.prepTime }}m
+                </span>
+                <span class="flex items-center gap-1">
+                    <UsersIcon class="w-4 h-4" />
+                    {{ recipe.servings }}
+                </span>
+                </div>
+
+                <button @click="$emit('view-recipe', recipe)" class="w-full sm:w-auto px-4 py-2 text-sm rounded-full bg-[#1C1917] text-white">
+                View Recipe
+                </button>
+
+            </div>
+        </div>
     </div>
-
-    <!-- CONTENT -->
-    <div
-      :class="[
-        'p-6 flex flex-col justify-between',
-        viewMode === 'list' ? 'w-2/3' : 'w-full'
-      ]"
-    >
-      <div>
-        <h3 class="text-xl font-bold text-gray-900 mb-2 line-clamp-2">
-          {{ recipe.title }}
-        </h3>
-        <p class="text-gray-600 mb-4 text-sm line-clamp-2">
-          {{ recipe.description }}
-        </p>
-
-        <div class="flex items-center justify-between text-sm text-gray-500 mb-4">
-          <div class="flex items-center space-x-4">
-            <span class="flex items-center">
-              <ClockIcon class="w-4 h-4 mr-1" />
-              {{ recipe.cookTime + recipe.prepTime }}min
-            </span>
-            <span class="flex items-center">
-              <UsersIcon class="w-4 h-4 mr-1" />
-              {{ recipe.servings }}
-            </span>
-          </div>
+    <div v-else class="group flex flex-col rounded-2xl overflow-hidden border border-[#E7E0D8] bg-white">
+        <!-- Image -->
+        <div class="h-40 sm:h-48">
+            <img :src="recipe.image" class="w-full h-full object-cover" />
         </div>
 
-        <div class="flex flex-wrap gap-1 mb-4">
-          <span 
-            v-for="tag in recipe.tags.slice(0, 3)" 
-            :key="tag"
-            class="bg-gray-100 text-gray-700 px-2 py-1 rounded-full text-xs"
-          >
-            {{ tag }}
-          </span>
-        </div>
-      </div>
+        <div class="p-4 sm:p-5 flex flex-col flex-1">
+            <h3 class="font-bold text-sm sm:text-base mb-1">
+                {{ recipe.title }}
+            </h3>
+            <p class="text-xs sm:text-sm text-gray-500 mb-3 line-clamp-2 flex-1">
+                {{ recipe.description }}
+            </p>
+            <div class="flex items-center justify-between text-xs sm:text-sm">
+                <span class="flex items-center gap-1 text-gray-500">
+                    <UsersIcon class="w-4 h-4" />
+                    {{ recipe.servings }}
+                </span>
 
-      <button @click="$emit('view-recipe', recipe)"
-        class="w-full bg-primary-600 hover:bg-primary-700 text-white font-medium py-2 px-4 rounded-lg transition-colors duration-200"
-      >
-        Recipe Details
-      </button>
+                <button @click="$emit('view-recipe', recipe)" class="px-3 py-1.5 rounded-full bg-[#1C1917] text-white text-xs">
+                    View
+                </button>
+            </div>
+        </div>
     </div>
-  </div>
 </template>

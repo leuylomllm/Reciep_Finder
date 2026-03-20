@@ -1,5 +1,5 @@
 <template>
-  <footer style="background: #1C1917; font-family: 'Georgia', serif;">
+   <footer style="background: #1C1917; font-family: 'Georgia', serif;">
 
     <!-- Top section -->
     <div class="max-w-7xl mx-auto px-6 lg:px-10 pt-14 pb-10">
